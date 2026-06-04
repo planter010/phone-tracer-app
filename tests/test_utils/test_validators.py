@@ -42,6 +42,9 @@ class TestValidateMacAddress:
     def test_mixed_case(self):
         assert validate_mac_address("Aa:Bb:Cc:Dd:Ee:Ff") is True
 
+    def test_mixed_separators_rejected(self):
+        assert validate_mac_address("AA:BB-CC:DD-EE:FF") is False
+
     def test_too_short(self):
         assert validate_mac_address("AA:BB:CC:DD:EE") is False
 

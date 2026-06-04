@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 
 TZ_PHONE_RE = re.compile(r"^\+255\d{9}$")
-MAC_RE = re.compile(r"^([0-9A-Fa-f]{2}[:\-]){5}[0-9A-Fa-f]{2}$")
+MAC_RE = re.compile(r"^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$|^([0-9A-Fa-f]{2}-){5}[0-9A-Fa-f]{2}$")
 
 
 def validate_tz_phone(phone: str) -> bool:

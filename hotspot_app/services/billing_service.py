@@ -42,6 +42,8 @@ class BillingService:
             raise KeyError(f"Plan {plan_id} not found.")
         if not plan.is_active:
             raise ValueError("Cannot pay for an inactive plan.")
+        if plan.price_tzs == 0:
+            raise ValueError("Cannot initiate payment for a free plan.")
         payment = Payment(
             user_id=user_id,
             plan_id=plan_id,

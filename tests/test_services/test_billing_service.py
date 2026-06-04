@@ -60,6 +60,12 @@ class TestBillingPayments:
         with pytest.raises(KeyError):
             svc.initiate_payment("u1", "bad", PaymentMethod.MPESA)
 
+    def test_initiate_payment_free_plan_raises(self, svc: BillingService):
+        p = _plan(price_tzs=0)
+        svc.add_plan(p)
+        with pytest.raises(ValueError, match="free plan"):
+            svc.initiate_payment("u1", p.id, PaymentMethod.MPESA)
+
     def test_initiate_payment_inactive_plan_raises(self, svc: BillingService):
         p = _plan()
         p.deactivate()
