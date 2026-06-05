@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% set active = "plans" %}
+
+{% block title %}Plans{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Internet Plans</h1>
+
+<div class="card">
+    <h2>Create New Plan</h2>
+    <form method="POST" action="/plans/create">
+        <div class="form-row">
+            <div class="form-group">
+                <label>Plan Name</label>
+                <input type="text" name="name" required placeholder="e.g. Daily 2GB">
+            </div>
+            <div class="form-group">
+                <label>Price (TZS)</label>
+                <input type="number" name="price_tzs" required min="1" placeholder="3000">
+            </div>
+            <div class="form-group">
+                <label>Duration</label>
+                <select name="duration" required>
+                    <option value="hourly">Hourly</option>
+                    <option value="daily" selected>Daily</option>
+                    <option value="weekly">Weekly</option>
+                    <option value="monthly">Monthly</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Data Limit (MB)</label>
+                <input type="number" name="data_limit_mb" required min="1" placeholder="2048">
+            </div>
+            <div class="form-group">
+                <label>Speed (Mbps)</label>
+                <input type="number" name="speed_mbps" required min="1" step="0.5" placeholder="10">
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <input type="text" name="description" placeholder="Short description">
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Create Plan</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>All Plans ({{ plans|length }})</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Price</th>
+                <th>Duration</th>
+                <th>Data Limit</th>
+                <th>Speed</th>
+                <th>Status</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in plans %}
+            <tr>
+                <td><strong>{{ p.name }}</strong></td>
+                <td class="tzs">{{ p.price_display }}</td>
+                <td>{{ p.duration.value }}</td>
+                <td>{{ "%.0f"|format(p.data_limit_mb) }} MB</td>
+                <td>{{ p.speed_mbps }} Mbps</td>
+                <td><span class="badge badge-{{ 'active' if p.is_active else 'inactive' }}">{{ 'active' if p.is_active else 'inactive' }}</span></td>
+                <td>{{ p.description or '—' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

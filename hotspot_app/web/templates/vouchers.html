@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% set active = "vouchers" %}
+
+{% block title %}Vouchers{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Voucher Management</h1>
+
+<div class="card">
+    <h2>Generate Vouchers</h2>
+    <form method="POST" action="/vouchers/generate">
+        <div class="form-row">
+            <div class="form-group">
+                <label>Plan</label>
+                <select name="plan_id" required>
+                    {% for p in plans_list %}
+                    <option value="{{ p.id }}">{{ p.name }} ({{ p.price_display }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Hotspot</label>
+                <select name="hotspot_id" required>
+                    {% for h in hotspots %}
+                    <option value="{{ h.id }}">{{ h.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Count</label>
+                <input type="number" name="count" value="5" min="1" max="50">
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Generate</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>All Vouchers ({{ vouchers|length }})</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>Plan</th>
+                <th>Hotspot</th>
+                <th>Status</th>
+                <th>Created</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for v in vouchers %}
+            <tr>
+                <td><code style="font-size:1.1rem; font-weight:600;">{{ v.code }}</code></td>
+                <td>{{ plans[v.plan_id].name if v.plan_id in plans else v.plan_id[:8] }}</td>
+                <td>{{ hotspot_map[v.hotspot_id].name if v.hotspot_id in hotspot_map else v.hotspot_id[:8] }}</td>
+                <td><span class="badge badge-{{ v.status.value }}">{{ v.status.value }}</span></td>
+                <td>{{ v.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
