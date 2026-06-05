@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% set active = "users" %}
+
+{% block title %}Users{% endblock %}
+
+{% block content %}
+<h1 class="page-title">User Management</h1>
+
+<div class="card">
+    <h2>Register New User</h2>
+    <form method="POST" action="/users/register">
+        <div class="form-row">
+            <div class="form-group">
+                <label>Name</label>
+                <input type="text" name="name" required placeholder="e.g. Juma Ally">
+            </div>
+            <div class="form-group">
+                <label>Phone (+255...)</label>
+                <input type="text" name="phone" required placeholder="+255712345678">
+            </div>
+            <div class="form-group">
+                <label>Email (optional)</label>
+                <input type="email" name="email" placeholder="user@example.com">
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Register User</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>All Users ({{ users|length }})</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in users %}
+            <tr>
+                <td><strong>{{ u.name }}</strong></td>
+                <td>{{ u.phone }}</td>
+                <td>{{ u.email or '—' }}</td>
+                <td><span class="badge badge-{{ 'active' if u.role.value == 'admin' else 'pending' }}">{{ u.role.value }}</span></td>
+                <td><span class="badge badge-{{ 'active' if u.is_active else 'inactive' }}">{{ 'active' if u.is_active else 'inactive' }}</span></td>
+                <td>
+                    {% if u.is_active %}
+                    <form method="POST" action="/users/{{ u.id }}/deactivate" style="display:inline">
+                        <button class="btn btn-warning btn-sm">Deactivate</button>
+                    </form>
+                    {% else %}
+                    <form method="POST" action="/users/{{ u.id }}/activate" style="display:inline">
+                        <button class="btn btn-success btn-sm">Activate</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

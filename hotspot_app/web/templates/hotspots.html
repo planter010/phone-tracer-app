@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% set active = "hotspots" %}
+
+{% block title %}Hotspots{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Hotspot Management</h1>
+
+<div class="card">
+    <h2>Add New Hotspot</h2>
+    <form method="POST" action="/hotspots/create">
+        <div class="form-row">
+            <div class="form-group">
+                <label>Name</label>
+                <input type="text" name="name" required placeholder="e.g. Kariakoo Cafe">
+            </div>
+            <div class="form-group">
+                <label>Location</label>
+                <input type="text" name="location" required placeholder="e.g. Dar es Salaam">
+            </div>
+            <div class="form-group">
+                <label>SSID</label>
+                <input type="text" name="ssid" placeholder="Auto-generated if empty">
+            </div>
+            <div class="form-group">
+                <label>Max Clients</label>
+                <input type="number" name="max_clients" value="50" min="1">
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Create Hotspot</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>All Hotspots ({{ hotspots|length }})</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Location</th>
+                <th>SSID</th>
+                <th>Status</th>
+                <th>Max Clients</th>
+                <th>Bandwidth</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for h in hotspots %}
+            <tr>
+                <td><strong>{{ h.name }}</strong></td>
+                <td>{{ h.location }}</td>
+                <td><code>{{ h.ssid }}</code></td>
+                <td><span class="badge badge-{{ h.status.value }}">{{ h.status.value }}</span></td>
+                <td>{{ h.max_clients }}</td>
+                <td>{{ h.bandwidth_limit_mbps }} Mbps</td>
+                <td>
+                    {% if h.status.value == 'inactive' %}
+                    <form method="POST" action="/hotspots/{{ h.id }}/activate" style="display:inline">
+                        <button class="btn btn-success btn-sm">Activate</button>
+                    </form>
+                    {% elif h.status.value == 'active' %}
+                    <form method="POST" action="/hotspots/{{ h.id }}/deactivate" style="display:inline">
+                        <button class="btn btn-warning btn-sm">Deactivate</button>
+                    </form>
+                    {% endif %}
+                    <form method="POST" action="/hotspots/{{ h.id }}/delete" style="display:inline">
+                        <button class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

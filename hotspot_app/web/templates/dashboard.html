@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% set active = "dashboard" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Dashboard</h1>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="value">{{ hotspots|length }}</div>
+        <div class="label">Total Hotspots</div>
+    </div>
+    <div class="stat-card">
+        <div class="value">{{ users|length }}</div>
+        <div class="label">Registered Users</div>
+    </div>
+    <div class="stat-card">
+        <div class="value">{{ active_sessions }}</div>
+        <div class="label">Active Sessions</div>
+    </div>
+    <div class="stat-card">
+        <div class="value">TZS {{ "{:,}".format(revenue.total_tzs) }}</div>
+        <div class="label">Total Revenue</div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Hotspot Performance</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Hotspot</th>
+                <th>Total Sessions</th>
+                <th>Active</th>
+                <th>Data Used (MB)</th>
+                <th>Unique Users</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for hid, st in stats.items() %}
+            <tr>
+                <td>{{ hotspot_map[hid].name if hid in hotspot_map else hid[:8] }}</td>
+                <td>{{ st.total_sessions }}</td>
+                <td>{{ st.active_sessions }}</td>
+                <td>{{ "%.1f"|format(st.total_data_mb) }}</td>
+                <td>{{ st.unique_users }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h2>Revenue by Payment Method</h2>
+    <table>
+        <thead>
+            <tr><th>Method</th><th>Amount (TZS)</th></tr>
+        </thead>
+        <tbody>
+            {% for method, amount in revenue.by_method.items() %}
+            <tr>
+                <td>{{ method.replace("_", " ").title() }}</td>
+                <td class="tzs">TZS {{ "{:,}".format(amount) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h2>Available Plans</h2>
+    <table>
+        <thead>
+            <tr><th>Plan</th><th>Price</th><th>Duration</th><th>Data Limit</th><th>Speed</th></tr>
+        </thead>
+        <tbody>
+            {% for p in plans %}
+            {% if p.is_active %}
+            <tr>
+                <td>{{ p.name }}</td>
+                <td class="tzs">{{ p.price_display }}</td>
+                <td>{{ p.duration.value }}</td>
+                <td>{{ "%.0f"|format(p.data_limit_mb) }} MB</td>
+                <td>{{ p.speed_mbps }} Mbps</td>
+            </tr>
+            {% endif %}
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% set active = "payments" %}
+
+{% block title %}Payments{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Payments</h1>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="value">TZS {{ "{:,}".format(revenue) }}</div>
+        <div class="label">Total Revenue</div>
+    </div>
+    <div class="stat-card">
+        <div class="value">{{ payments|length }}</div>
+        <div class="label">Total Payments</div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Payment History</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>User</th>
+                <th>Plan</th>
+                <th>Amount</th>
+                <th>Method</th>
+                <th>Status</th>
+                <th>Reference</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in payments %}
+            <tr>
+                <td>{{ user_map[p.user_id].name if p.user_id in user_map else p.user_id[:8] }}</td>
+                <td>{{ plan_map[p.plan_id].name if p.plan_id in plan_map else p.plan_id[:8] }}</td>
+                <td class="tzs">{{ p.amount_display }}</td>
+                <td>{{ p.method.value.replace("_", " ").title() }}</td>
+                <td><span class="badge badge-{{ p.status.value }}">{{ p.status.value }}</span></td>
+                <td><code>{{ p.reference or '—' }}</code></td>
+                <td>{{ p.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

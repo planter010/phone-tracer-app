@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% set active = "sessions" %}
+
+{% block title %}Sessions{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Session Management</h1>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="value">{{ sessions|length }}</div>
+        <div class="label">Total Sessions</div>
+    </div>
+    <div class="stat-card">
+        <div class="value">{{ active_count }}</div>
+        <div class="label">Active Sessions</div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Start New Session</h2>
+    <form method="POST" action="/sessions/start">
+        <div class="form-row">
+            <div class="form-group">
+                <label>User</label>
+                <select name="user_id" required>
+                    {% for u in users %}
+                    <option value="{{ u.id }}">{{ u.name }} ({{ u.phone }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Hotspot</label>
+                <select name="hotspot_id" required>
+                    {% for h in hotspots %}
+                    <option value="{{ h.id }}">{{ h.name }} — {{ h.location }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Plan</label>
+                <select name="plan_id" required>
+                    {% for p in plans %}
+                    <option value="{{ p.id }}">{{ p.name }} ({{ p.price_display }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>MAC Address</label>
+                <input type="text" name="mac_address" placeholder="AA:BB:CC:DD:EE:FF">
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Start Session</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>All Sessions ({{ sessions|length }})</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>User</th>
+                <th>Hotspot</th>
+                <th>Plan</th>
+                <th>Status</th>
+                <th>Data Used</th>
+                <th>MAC</th>
+                <th>Started</th>
+                <th>Duration</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in sessions %}
+            <tr>
+                <td>{{ user_map[s.user_id].name if s.user_id in user_map else s.user_id[:8] }}</td>
+                <td>{{ hotspot_map[s.hotspot_id].name if s.hotspot_id in hotspot_map else s.hotspot_id[:8] }}</td>
+                <td>{{ plan_map[s.plan_id].name if s.plan_id in plan_map else s.plan_id[:8] }}</td>
+                <td><span class="badge badge-{{ s.status.value }}">{{ s.status.value }}</span></td>
+                <td>{{ "%.1f"|format(s.data_used_mb) }} MB</td>
+                <td><code>{{ s.mac_address or '—' }}</code></td>
+                <td>{{ s.started_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                <td>
+                    {% if s.duration_seconds is not none %}
+                        {{ "%.0f"|format(s.duration_seconds // 60) }} min
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+                <td>
+                    {% if s.is_active %}
+                    <form method="POST" action="/sessions/{{ s.id }}/end" style="display:inline">
+                        <button class="btn btn-warning btn-sm">Disconnect</button>
+                    </form>
+                    <form method="POST" action="/sessions/{{ s.id }}/expire" style="display:inline">
+                        <button class="btn btn-danger btn-sm">Expire</button>
+                    </form>
+                    <form method="POST" action="/sessions/{{ s.id }}/usage" style="display:inline" class="usage-form">
+                        <input type="number" name="mb" step="0.1" min="0" value="10" style="width:70px; padding:0.2rem 0.4rem; border:1px solid #ddd; border-radius:4px;">
+                        <button class="btn btn-sm" style="background:#6c757d;color:#fff;">+MB</button>
+                    </form>
+                    {% else %}
+                    <span style="color:#999; font-size:0.85rem;">{{ s.status.value }}</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
